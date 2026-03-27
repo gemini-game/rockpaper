@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Rock Paper Scissors</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .choice-btn {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .choice-btn:hover {
+            transform: scale(1.1);
+        }
+        .selected {
+            outline: 4px solid #3b82f6;
+            background-color: #eff6ff;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center font-sans">
+
+    <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md text-center">
+        <h1 class="text-3xl font-bold mb-8 text-gray-800">가위 바위 보!</h1>
+
+        <!-- 게임 화면 -->
+        <div class="flex justify-around mb-10">
+            <div class="flex flex-col items-center">
+                <span class="text-gray-500 mb-2">나</span>
+                <div id="user-display" class="text-6xl p-4 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200 w-24 h-24 flex items-center justify-center">
+                    ?
+                </div>
+            </div>
+            <div class="flex items-center text-2xl font-black text-gray-300">VS</div>
+            <div class="flex flex-col items-center">
+                <span class="text-gray-500 mb-2">AI</span>
+                <div id="ai-display" class="text-6xl p-4 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200 w-24 h-24 flex items-center justify-center">
+                    ?
+                </div>
+            </div>
+        </div>
+
+        <!-- 결과 메시지 -->
+        <div id="result-text" class="text-xl font-bold mb-8 h-8 text-blue-600">
+            무엇을 낼지 선택하세요!
+        </div>
+
+        <!-- 선택 버튼 (가위, 바위, 보) -->
+        <div class="flex justify-between gap-4 mb-8">
+            <button onclick="selectChoice('scissors')" id="btn-scissors" class="choice-btn flex-1 py-4 bg-white border-2 border-gray-200 rounded-xl text-4xl shadow-sm">
+                ✌️
+            </button>
+            <button onclick="selectChoice('rock')" id="btn-rock" class="choice-btn flex-1 py-4 bg-white border-2 border-gray-200 rounded-xl text-4xl shadow-sm">
+                ✊
+            </button>
+            <button onclick="selectChoice('paper')" id="btn-paper" class="choice-btn flex-1 py-4 bg-white border-2 border-gray-200 rounded-xl text-4xl shadow-sm">
+                🖐️
+            </button>
+        </div>
+
+        <!-- 매치 시작 버튼 -->
+        <button onclick="playMatch()" id="match-btn" class="w-full py-4 bg-gray-400 text-white font-bold rounded-xl text-lg cursor-not-allowed" disabled>
+            MATCH!
+        </button>
+
+        <!-- 점수판 -->
+        <div class="mt-8 pt-6 border-t border-gray-100 flex justify-between text-sm text-gray-500">
+            <span>승: <span id="win-count">0</span></span>
+            <span>무: <span id="draw-count">0</span></span>
+            <span>패: <span id="loss-count">0</span></span>
+        </div>
+    </div>
+
+    <script>
+        let userChoice = null;
+        const emojiMap = {
+            'rock': '✊',
+            'paper': '🖐️',
+            'scissors': '✌️'
+        };
+
+        const stats = {
+            win: 0,
+            draw: 0,
+            loss: 0
+        };
+
+        // 선택 함수
+        function selectChoice(choice) {
+            userChoice = choice;
+            
+            // 버튼 스타일 초기화 및 선택 효과
+            document.querySelectorAll('.choice-btn').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById(`btn-${choice}`).classList.add('selected');
+
+            // 화면 표시 업데이트
+            document.getElementById('user-display').innerText = emojiMap[choice];
+            document.getElementById('ai-display').innerText = '?';
+            document.getElementById('result-text').innerText = '매치 버튼을 누르세요!';
+            document.getElementById('result-text').className = 'text-xl font-bold mb-8 h-8 text-gray-600';
+
+            // 매치 버튼 활성화
+            const matchBtn = document.getElementById('match-btn');
+            matchBtn.disabled = false;
+            matchBtn.classList.replace('bg-gray-400', 'bg-blue-600');
+            matchBtn.classList.remove('cursor-not-allowed');
+        }
+
+        // 게임 실행 함수
+        function playMatch() {
+            if (!userChoice) return;
+
+            const choices = ['rock', 'paper', 'scissors'];
+            const aiChoice = choices[Math.floor(Math.random() * 3)];
+
+            // AI 선택 표시
+            document.getElementById('ai-display').innerText = emojiMap[aiChoice];
+
+            // 승패 판정
+            let result = '';
+            let colorClass = '';
+
+            if (userChoice === aiChoice) {
+                result = '무승부!';
+                stats.draw++;
+                colorClass = 'text-gray-600';
+            } else if (
+                (userChoice === 'rock' && aiChoice === 'scissors') ||
+                (userChoice === 'scissors' && aiChoice === 'paper') ||
+                (userChoice === 'paper' && aiChoice === 'rock')
+            ) {
+                result = '당신의 승리!';
+                stats.win++;
+                colorClass = 'text-green-600';
+            } else {
+                result = 'AI의 승리...';
+                stats.loss++;
+                colorClass = 'text-red-600';
+            }
+
+            // 결과 반영
+            document.getElementById('result-text').innerText = result;
+            document.getElementById('result-text').className = `text-xl font-bold mb-8 h-8 ${colorClass}`;
+            updateStats();
+
+            // 다시 선택 대기 상태로 초기화 준비
+            userChoice = null;
+            const matchBtn = document.getElementById('match-btn');
+            matchBtn.disabled = true;
+            matchBtn.classList.replace('bg-blue-600', 'bg-gray-400');
+            matchBtn.classList.add('cursor-not-allowed');
+            document.querySelectorAll('.choice-btn').forEach(btn => btn.classList.remove('selected'));
+        }
+
+        function updateStats() {
+            document.getElementById('win-count').innerText = stats.win;
+            document.getElementById('draw-count').innerText = stats.draw;
+            document.getElementById('loss-count').innerText = stats.loss;
+        }
+    </script>
+</body>
+</html>
